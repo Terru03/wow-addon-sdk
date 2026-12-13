@@ -267,7 +267,7 @@ To use it for your own AddOn, name your AddOn first, then the AddOns it depends 
 node examples/luals-globals/create.mjs "C:\Path\To\MyAddon" "C:\Path\To\OtherAddon" --out "C:\Path\To\MyAddon\Generated\AddOnGlobals.lua"
 ```
 
-The script reads only the files listed in each `.toc` file. Names that apply only to some game versions are left out. Frame names that start with `$parent` are worked out by the rules seen in the game. Templates are passed on in load order, with each AddOn's dependencies first. This package is also still in beta.
+The script reads only the files listed in each `.toc` file, and skips a listed file that is outside the AddOn's folder, such as `../Other/File.lua`. Names that apply only to some game versions are left out. Frame names that start with `$parent` are worked out by the rules seen in the game. Templates are passed on in load order, with each AddOn's dependencies first. This package is also still in beta.
 
 ### Names that the game provides
 

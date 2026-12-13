@@ -153,6 +153,24 @@ test('the example script handles dependencies first and keeps templates after a 
   }
 });
 
+// Would fail if a TOC entry could make the example read a file outside the AddOn folder.
+test('the example script skips TOC entries that lead outside the AddOn folder', () => {
+  const top = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-sdk-luals-outside-'));
+  const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(top, file)), {recursive: true}); fs.writeFileSync(path.join(top, file), text); };
+  try {
+    write('Other/Secret.lua', 'OutsideGlobal = 1\n');
+    write('Main/Main.toc', '## Interface: 11509\n../Other/Secret.lua\n..\\Other\\Secret.lua\nCore.lua\n');
+    write('Main/Core.lua', 'Main_Count = 1\n');
+    const run = spawnSync(process.execPath, ['examples/luals-globals/create.mjs', path.join(top, 'Main')], {encoding: 'utf8'});
+    assert.equal(run.status, 0, run.stderr);
+    assert.match(run.stdout, /^Main_Count = nil$/m);
+    assert.doesNotMatch(run.stdout, /OutsideGlobal/);
+    assert.equal(run.stderr.match(/outside the AddOn folder/g)?.length, 2, run.stderr);
+  } finally {
+    fs.rmSync(top, {recursive: true, force: true});
+  }
+});
+
 // Runs only when WOW_SDK_LUALS names the lua-language-server program. CI does not download it.
 test('Lua Language Server recognizes the generated names', {skip: !process.env.WOW_SDK_LUALS && 'WOW_SDK_LUALS is not set'}, () => {
   const top = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-sdk-luals-'));
