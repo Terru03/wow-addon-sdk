@@ -73,6 +73,19 @@ test('suffix and extension comparisons ignore case while exact paths and basenam
   assert.equal(select([unicode], policy(), era, logicalId, 'A\u030A').status, 'no-match');
 });
 
+// Would fail if a TOC with a hyphen before its suffix were treated as another AddOn (issue #108).
+test('a hyphen before the suffix selects the variant like an underscore, and both together are ambiguous', () => {
+  const vanilla = candidate('A/Addon-Vanilla.toc');
+  const classic = candidate('A/Addon-Classic.toc');
+  const plain = candidate('A/Addon.toc');
+  for (const entries of permutations([plain, vanilla, classic])) assert.deepEqual(select(entries), selected(vanilla));
+  assert.deepEqual(select([candidate('A/Addon_Classic.toc'), vanilla]), selected(vanilla));
+  assert.deepEqual(select([candidate('A/Addon-Vanilla-Extra.toc')]).status, 'no-match');
+  const both = select([candidate('A/Addon_Vanilla.toc'), vanilla]);
+  assert.equal(both.status, 'ambiguous');
+  assert.equal(both.issues[0].code, 'TOCSEL0003');
+});
+
 test('best-priority ties are ambiguous with canonical sources, independent of input order', () => {
   const a = candidate('A/Addon_Vanilla.toc'); const b = candidate('B/Addon_Vanilla.toc');
   const first = select([b, a]); const second = select([a, b]);

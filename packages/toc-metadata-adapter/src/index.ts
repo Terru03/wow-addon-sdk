@@ -166,7 +166,8 @@ function selectionResult(
  * Validate and apply an explicit caller policy without filesystem access,
  * suffix/game semantics inference, condition evaluation or input mutation.
  * Basenames remain exact (including Unicode); only extension and suffix
- * comparisons ignore case. A parser null suffix on an unfamiliar filename
+ * comparisons ignore case. A suffixed variant is named `Base_Suffix.toc` or
+ * `Base-Suffix.toc`. A parser null suffix on an unfamiliar filename
  * never establishes unsuffixed fallback. No-match is a normal empty result.
  * Runtime checks validate the fields consumed by selection, not every field
  * in the legacy metadata payload. Native objects/getters remain caller code.
@@ -235,8 +236,10 @@ export function selectTocVariant(
     if (!filename.toLowerCase().endsWith('.toc')) continue;
     const stem = filename.slice(0, -4);
     const variantSuffix = identity.tocSuffix === null ? null : identity.tocSuffix.toLowerCase();
+    // An underscore or a hyphen may come before the suffix, as the client accepts both (issue #108).
     const matches = variantSuffix === null ? stem === addonBaseName :
-      stem.startsWith(`${addonBaseName}_`) && stem.slice(addonBaseName.length + 1).toLowerCase() === variantSuffix;
+      stem.startsWith(addonBaseName) && ['_', '-'].includes(stem.charAt(addonBaseName.length)) &&
+      stem.slice(addonBaseName.length + 1).toLowerCase() === variantSuffix;
     if (!matches) continue;
     const priority = priorities.indexOf(variantSuffix);
     if (priority !== -1) usable.push({ id, priority, source });

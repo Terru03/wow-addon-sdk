@@ -29,6 +29,8 @@ const SUFFIXES: Readonly<Record<string, { client: WoWClient; family: WoWClientFa
   WoWHack: { client: WoWClient.Retail, family: 'mainline' },
 };
 
+const SUFFIX_SEPARATORS = ['_', '-'] as const;
+
 const INLINE_CONDITION = /\[(AllowLoadGameType|ExcludeLoadGameType|AllowLoadTextLocale|AllowLoad|Bootstrap)(?:\s+([^\]]*))?\]/gi;
 // A heading that starts with one of these names is more likely a directive that lost its colon.
 const FIELD_WITHOUT_COLON = /^##\s*(SavedVariables(?:PerCharacter)?|LoadSavedVariablesFirst|Interface|(?:Title|Notes)(?:-[a-z]{4})?|Author|Version|Dependencies|RequiredDeps|OptionalDeps|LoadOnDemand|LoadWith|LoadManagers|DefaultState|AllowLoad(?:GameType)?|X-[a-z0-9_][a-z0-9_.-]*)(?![a-z0-9_-])/i;
@@ -48,7 +50,10 @@ function targetFromPath(tocPath: string, options: TocParseOptions): {
 } {
   const filename = tocPath.replace(/\\/g, '/').split('/').at(-1) ?? '';
   const basename = filename.replace(/\.toc$/i, '');
-  const found = Object.keys(SUFFIXES).find((suffix) => basename.toLowerCase().endsWith(`_${suffix.toLowerCase()}`));
+  // The client accepts an underscore or a hyphen before the suffix: the Classic Era client loads
+  // AddOns whose only TOCs are named Name-Classic.toc (issue #108).
+  const found = Object.keys(SUFFIXES).find((suffix) => SUFFIX_SEPARATORS.some((separator) =>
+    basename.toLowerCase().endsWith(`${separator}${suffix.toLowerCase()}`)));
   const info = found ? SUFFIXES[found] : undefined;
   let client = options.client ?? info?.client ?? WoWClient.Unknown;
   let family = info?.family ?? 'unknown';
@@ -95,6 +100,10 @@ function appendUnique(target: string[], value: string): void {
 }
 
 /**
+ * Parses one TOC file. The client and client family come from `options.client`, or else from a client
+ * suffix in the file name after an underscore or a hyphen, such as `Name_Vanilla.toc` or `Name-Vanilla.toc`.
+ * The suffix is matched without regard to case. `metadata.name` is the file name without the suffix.
+ *
  * @public
  */
 export function parseToc(content: string, tocPath: string, options: TocParseOptions = {}): TocParseResult {

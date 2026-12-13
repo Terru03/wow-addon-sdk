@@ -8,7 +8,7 @@ import { TocParseResult } from '@wow-addon/addon-metadata';
 import { WoWClient } from '@wow-addon/addon-metadata';
 import { WoWGameMode } from '@wow-addon/addon-metadata';
 
-// @public (undocumented)
+// @public
 export function parseToc(content: string, tocPath: string, options?: TocParseOptions): TocParseResult;
 
 // @public (undocumented)

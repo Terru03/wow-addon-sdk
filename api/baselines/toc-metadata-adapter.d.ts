@@ -70,7 +70,8 @@ export interface TocSelectionResult {
  * Validate and apply an explicit caller policy without filesystem access,
  * suffix/game semantics inference, condition evaluation or input mutation.
  * Basenames remain exact (including Unicode); only extension and suffix
- * comparisons ignore case. A parser null suffix on an unfamiliar filename
+ * comparisons ignore case. A suffixed variant is named `Base_Suffix.toc` or
+ * `Base-Suffix.toc`. A parser null suffix on an unfamiliar filename
  * never establishes unsuffixed fallback. No-match is a normal empty result.
  * Runtime checks validate the fields consumed by selection, not every field
  * in the legacy metadata payload. Native objects/getters remain caller code.
