@@ -17,6 +17,19 @@ Changes are recorded by release. From 1.0.0, version numbers follow the [API pol
 - `selectTocVariant` treats these files as variants of the AddOn.
 - The same file can give more facts than before, so this needs a minor version. See the [migration note](docs/MIGRATION-TOC-FOREVER-SUFFIX.md).
 
+### Fixes from the code review of 2026-12-13
+
+- `resolveGlobalRegistry` (`@wow-addon/toc-metadata-adapter`) accepts provider declarations of kind `game-api`, such as those from `toGameApiDeclarations`. Before, the AddOn group failed with `RESOLVE0003`.
+- `analyzeLua` (`@wow-addon/lua-analysis`) no longer counts comments toward the node limit. Before, a file with many comment lines could fail with `LUA0003`.
+- `analyzeXml` (`@wow-addon/xml-analysis`) declares a frame inside a template only for the frames that inherit the template, and a child with a fixed name only once, as the client creates one global ([client evidence](docs/PARENT-NAMES-CLIENT-PROBE.md)). Before, it was declared where the template was defined, even when no frame used it, and again for every inheriting frame.
+- `parseToc` (`@wow-addon/toc-parser`):
+  - gives `TOC0004` only when the value has text. `## SavedVariables: ` with only a space is no longer a warning.
+  - gives `TOC0002` for a repeated SavedVariables name only when one of the declarations has no condition, or both have the same conditions. Declarations under different conditions, such as one game type each, are no longer a warning.
+  - counts the 1024-character line limit in UTF-8 bytes, so a line of non-ASCII text, such as a Chinese title, is cut where the client's 1024-byte limit falls. The `TOC0005` message now says "byte 1024". Lines of ASCII text are unchanged. This follows the client's byte-based reading of a UTF-8 file and has not yet been checked with a client probe.
+- `checkFileReferences` (`@wow-addon/file-references`) ignores upper/lower case outside A–Z as well, as Windows does: `ärger.lua` finds `Ärger.lua` with `case-mismatch`. Before, it was `missing`.
+- The game API dump AddOn no longer lists every global function a second time as a member of `_G`.
+- Tooling: the TOC check of the selected-source tool accepts hyphen suffixes and the Forever and Camelot suffixes, like `parseToc`. The XML worker client rejects a request that is not an object before it arms a deadline. The type contract tests load only Node's types, so type packages in folders above the repository cannot make them fail. `scripts/selected-source-native.mjs` is formatted with the TypeScript formatter (whitespace only). CI uses its GitHub Actions at fixed commits.
+
 ## [1.0.0] - 2026-12-10
 
 The first stable version. The 80 exports of the eight packages from 0.8.0 are `@public`, and the three new packages are `@beta`. It is a GitHub release with package files and is not published on npm. See the [migration guide](docs/MIGRATION-v0.8-to-v1.0.md) for the changes that can affect your code.

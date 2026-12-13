@@ -178,6 +178,8 @@ export function verifyXmlProvider(result, syntax, content, filename, policy,
     entriesOf.set(template, list);
     return list;
   }
+  // A template child with a fixed name is one global, however many frames inherit the template.
+  const instantiated = new Set();
   function instantiate(index, anchor) {
     for (const name of inheritedNames(index)) {
       const found = lookup(name, Infinity);
@@ -187,7 +189,8 @@ export function verifyXmlProvider(result, syntax, content, filename, policy,
         const base = entry.parent === null ? anchor : names[entry.parent];
         const value = entry.name === null ? null : !entry.parentRelative ? entry.name : base === null ? null : base + entry.name;
         names.push(value);
-        if (valid(value)) declare(value, entry.source);
+        const once = JSON.stringify([value, entry.source]);
+        if (valid(value) && !instantiated.has(once)) { instantiated.add(once); declare(value, entry.source); }
       }
     }
   }
@@ -202,7 +205,8 @@ export function verifyXmlProvider(result, syntax, content, filename, policy,
       const resolved = inTemplate ? null : ownName(index, parentScope);
       below = scopeBelow(index, parentScope, resolved);
       const literal = name !== null && valid(name.value);
-      const declares = (virtual === null || virtual.value === 'false') && (literal || (!inTemplate && name !== null && valid(resolved)));
+      // A frame inside a template is created only by a frame that inherits it (see instantiate).
+      const declares = !inTemplate && (virtual === null || virtual.value === 'false') && (literal || (name !== null && valid(resolved)));
       expectedFrames.push({ elementIndex: index, name, virtual, inherits, source: element.source,
         declarationIndex: declares ? expectedDeclarations.length : null });
       if (declares) declare(literal ? name.value : resolved, name.source);

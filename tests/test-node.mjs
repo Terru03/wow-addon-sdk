@@ -11,7 +11,8 @@ export function runTestNode(args, timeout = 120000) {
 
 export function verifyTypeScriptContract(fixture) {
   const result = runTestNode([
-    'node_modules/typescript/bin/tsc', '--noEmit', '--strict', '--exactOptionalPropertyTypes',
+    // Only Node's types: type packages in folders above the repository must not affect the check.
+    'node_modules/typescript/bin/tsc', '--noEmit', '--strict', '--exactOptionalPropertyTypes', '--types', 'node',
     '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--target', 'ES2022', fixture,
   ]);
   assert.equal(result.status, 0, result.stdout + result.stderr);

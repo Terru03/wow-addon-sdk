@@ -76,9 +76,12 @@ function verifyToc(parsed, content, filename) {
   const suffixes = {Standard: ['retail', 'mainline'], Mainline: ['retail', 'mainline'], Classic: ['unknown', 'classic'],
     Vanilla: ['classic-era', 'classic'], TBC: ['tbc-classic', 'classic'], Wrath: ['wrath-classic', 'classic'],
     Cata: ['cataclysm-classic', 'classic'], Mists: ['mists-classic', 'classic'], WoWLabs: ['retail', 'mainline'],
-    Plunderstorm: ['retail', 'mainline'], WoWHack: ['retail', 'mainline']};
+    Plunderstorm: ['retail', 'mainline'], WoWHack: ['retail', 'mainline'], Forever: ['unknown', 'mainline'],
+    Camelot: ['unknown', 'mainline']};
   const basename = filename.replace(/\\/gu, '/').split('/').at(-1).replace(/\.toc$/iu, '');
-  const suffix = Object.keys(suffixes).find(key => basename.toLowerCase().endsWith(`_${key.toLowerCase()}`)) ?? null;
+  // An underscore or a hyphen may come before the suffix (issues #108 and #110).
+  const suffix = Object.keys(suffixes).find(key => ['_', '-'].some(separator =>
+    basename.toLowerCase().endsWith(`${separator}${key.toLowerCase()}`))) ?? null;
   assert.equal(parsed.metadata.tocSuffix, suffix);
   assert.equal(parsed.metadata.name, suffix === null ? basename : basename.slice(0, -suffix.length - 1));
   assert.equal(parsed.metadata.client, suffix === null ? 'unknown' : suffixes[suffix][0]);
@@ -105,7 +108,18 @@ function verifyToc(parsed, content, filename) {
     const word = /^[a-z0-9_-]*/i.exec(rest)[0], name = word.toLowerCase();
     return colonFields.has(name) || /^(?:title|notes)-[a-z]{4}$/u.test(name) ? word : null;
   }
-  const saved = [], expectedFiles = [], expectedDirectives = [], diagnostics = [], references = [], seenSaved = new Set();
+  const saved = [], expectedFiles = [], expectedDirectives = [], diagnostics = [], references = [], seenSaved = new Map();
+  const conditionKey = conditions => conditions.map(row => `${row.name} ${row.values.join(',')}`.toLowerCase()).sort().join('|');
+  // The UTF-16 length of the longest start of a line whose UTF-8 form fits in the client's 1024 bytes.
+  const linePrefixLength = text => {
+    let bytes = 0, index = 0;
+    for (const character of text) {
+      bytes += Buffer.byteLength(character);
+      if (bytes > 1024) return index;
+      index += character.length;
+    }
+    return text.length;
+  };
   const metadataLists = {interfaceVersions: [], dependencies: [], optionalDependencies: [], embeddedLibraries: []}, custom = new Map();
   const unique = (list, value) => {if (!list.includes(value)) list.push(value);};
   const diagnostic = (severity, code, message, source) => diagnostics.push({severity, code, message, source});
@@ -131,11 +145,11 @@ function verifyToc(parsed, content, filename) {
   }
   let returned = 0;
   for (let index = 0; index < lines.length; index++) {
-    const original = lines[index].slice(0, 1024), bom = index === 0 && original.startsWith('\uFEFF') ? 1 : 0;
+    const original = lines[index].slice(0, linePrefixLength(lines[index])), bom = index === 0 && original.startsWith('\uFEFF') ? 1 : 0;
     const effective = original.slice(bom), match = fieldPattern.exec(effective);
     const header = match ? projection(match[2], index, bom + effective.indexOf(match[1]) + match[1].length) : null;
     const whole = {file: filename, range: {start: {line: index, column: 0}, end: {line: index, column: lines[index].length}}};
-    if (lines[index].length > 1024) diagnostic('warning', 'TOC0005', 'Game client ignores text after character 1024', whole);
+    if (original.length < lines[index].length) diagnostic('warning', 'TOC0005', 'Game client ignores text after byte 1024', whole);
     if (reduced && match && isCustomTocField(match[1]) && !header.clean.trim()) continue;
     const entry = parsed.entries[returned++];
     assert.ok(['blank', 'comment', 'directive', 'file', 'invalid'].includes(entry.kind));
@@ -171,15 +185,18 @@ function verifyToc(parsed, content, filename) {
           const source = {file: filename, range: {start: {line: index, column: begin}, end: {line: index, column: end}}};
           if (token) {
             cells.push({token, source});
-          } else if (value.clean.length > 0) diagnostic('warning', 'TOC0004', `Empty item in ${name}`, source);
+          } else if (value.clean.trim().length > 0) diagnostic('warning', 'TOC0004', `Empty item in ${name}`, source);
           start += cell.length + 1;
         }
         for (const {token, source} of cells) {
           if (key === 'savedvariables' || key === 'savedvariablespercharacter') {
             const validIdentifier = /^[A-Za-z_][A-Za-z0-9_]*$/u.test(token) && !keyword.has(token);
             if (!validIdentifier) diagnostic('warning', 'TOC0003', `Invalid Lua identifier: ${token}`, source);
-            if (seenSaved.has(token)) diagnostic('warning', 'TOC0002', `Repeated SavedVariables name: ${token}`, source);
-            seenSaved.add(token); saved.push({name: token, scope: key === 'savedvariables' ? 'account' : 'character', validIdentifier, source, conditions});
+            const conditionsKey = conditionKey(conditions), earlier = seenSaved.get(token) ?? [];
+            if (earlier.some(other => other === '' || conditionsKey === '' || other === conditionsKey)) {
+              diagnostic('warning', 'TOC0002', `Repeated SavedVariables name: ${token}`, source);
+            }
+            earlier.push(conditionsKey); seenSaved.set(token, earlier); saved.push({name: token, scope: key === 'savedvariables' ? 'account' : 'character', validIdentifier, source, conditions});
             references.push(source);
           } else unique(metadataLists[key === 'interface' ? 'interfaceVersions' : key === 'optionaldeps' ? 'optionalDependencies' :
             key.startsWith('dep') || key === 'requireddeps' ? 'dependencies' : 'embeddedLibraries'], token);

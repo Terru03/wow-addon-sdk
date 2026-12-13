@@ -150,7 +150,7 @@ test('folders, files used as folders, variables and letters outside A-Z', () =>
     assert.deepEqual(await check(root, 'Locales\\[TextLocale].lua'), {status: 'rejected', reason: 'variable'});
     assert.deepEqual(await check(root, 'Core.lua', ['[Odd]']), {status: 'found', file: '[Odd]/Core.lua'});
     assert.deepEqual(await check(root, 'Ærø.LUA'), {status: 'case-mismatch', file: 'Ærø.lua'});
-    assert.deepEqual(await check(root, 'ærø.lua'), {status: 'missing'});
+    assert.deepEqual(await check(root, 'ærø.lua'), {status: 'case-mismatch', file: 'Ærø.lua'});
   }));
 
 test('two names that differ only in case are ambiguous', async t => workspace(['MyAddon/Core.lua', 'MyAddon/core.lua'], async ({root}) => {

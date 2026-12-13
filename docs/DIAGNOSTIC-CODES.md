@@ -3,10 +3,10 @@
 | Code | Severity | Meaning |
 | --- | --- | --- |
 | `TOC0001` | error | Malformed TOC metadata directive |
-| `TOC0002` | warning | Duplicate SavedVariable name |
+| `TOC0002` | warning | Duplicate SavedVariable name, without a condition or under the same conditions |
 | `TOC0003` | warning | Invalid Lua 5.1 identifier |
-| `TOC0004` | warning | Empty list entry |
-| `TOC0005` | warning | TOC line exceeds the effective client limit |
+| `TOC0004` | warning | Empty list entry in a value that is not only spaces |
+| `TOC0005` | warning | TOC line is longer than 1024 bytes in UTF-8 |
 | `TOC0006` | warning | File path begins with whitespace |
 | `SV0001` | warning | Account/character scope clash for same addon ID |
 
@@ -147,7 +147,7 @@ The message of `FILE0004` contains the reason:
 | `wrong-type` | The path leads to something other than a file, such as a folder |
 | `ambiguous` | Several names differ only in upper/lower case |
 
-Only the letters A–Z are compared without regard to case. `Ærø.lua` and `ærø.lua` are different names.
+Names are compared one character at a time without regard to case, as on Windows, also outside A–Z: `ærø.lua` finds `Ærø.lua`. A character whose upper case is longer, such as `ß` (`SS`), only matches itself. There is no Unicode normalization.
 
 ## v0.7.0 explicit inline contexts and mapping
 

@@ -93,7 +93,8 @@ export function parseSyntax(content: string, limits: { maxNodes: number; maxDept
     const adapted = profileBody(body);
     // The SDK annotates lexical references below and maps offsets on the original text.
     root = luaparse.parse(adapted, {
-      wait: false, comments: true, scope: false, ranges: true, locations: false,
+      // Comments are not used, so they are not collected and do not count toward maxNodes.
+      wait: false, comments: false, scope: false, ranges: true, locations: false,
       luaVersion: '5.1', encodingMode: 'none', extendedIdentifiers: false,
       onCreateScope: null, onDestroyScope: null, onLocalDeclaration: null,
       onCreateNode: (node: unknown) => {

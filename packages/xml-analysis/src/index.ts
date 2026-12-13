@@ -499,6 +499,8 @@ export function analyzeXml(content: string, sourcePath: string, options: XmlAnal
       const template: XmlTemplate = { name: name.value, children: entries, source: copySource(elements[t]!.source) };
       templates.delete(name.value); templates.set(name.value, template); ownTemplates.add(template);
     }
+    // A template child with a fixed name is one global, however many frames inherit the template.
+    const instantiated = new Set<string>();
     function declare(name: string, source: SourceReference) {
       count();
       const copied = conditions.map(condition => {
@@ -520,7 +522,10 @@ export function analyzeXml(content: string, sourcePath: string, options: XmlAnal
           const base = child.parent === null ? anchor : names[child.parent] ?? null;
           const value = child.name === null ? null : !child.parentRelative ? child.name : base === null ? null : base + child.name;
           names.push(value);
-          if (value && !value.includes('$')) declare(value, child.source);
+          if (!value || value.includes('$')) continue;
+          const once = JSON.stringify([value, child.source]);
+          if (instantiated.has(once)) continue;
+          instantiated.add(once); declare(value, child.source);
         }
       }
     }
@@ -549,7 +554,8 @@ export function analyzeXml(content: string, sourcePath: string, options: XmlAnal
         resolved[i] = name && name.value && !inTemplate[i] && !ambiguous(i) ? nameOf(i, name.value) : null;
         if (virtual && virtual.value !== 'true' && virtual.value !== 'false') warning(element);
         else if (!virtual || virtual.value === 'false') {
-          const value = name && name.value && !name.value.includes('$') ? name.value : name && !inTemplate[i] ? resolved[i] : null;
+          // A frame inside a template is created only by a frame that inherits it (see instantiate).
+          const value = inTemplate[i] ? null : name && name.value && !name.value.includes('$') ? name.value : name ? resolved[i] : null;
           if (value && !value.includes('$')) { declarationIndex = declarations.length; declare(value, name!.source); }
           if (!inTemplate[i]) instantiate(i);
         } else if (name && name.value && !name.value.includes('$') && !inTemplate[i]) defineTemplate(i, name);

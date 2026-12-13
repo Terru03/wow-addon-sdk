@@ -29,7 +29,8 @@ local function collect()
     local kind = type(value)
     if type(name) == "string" and name:match(IDENTIFIER) and TYPES[kind] and name ~= "SDKGameApiDumpDB" then
       names[#names + 1] = kind .. " " .. name
-      if kind == "table" and not isWidget(value) then
+      -- _G is a global table too; its functions are already listed by their own names.
+      if kind == "table" and value ~= _G and not isWidget(value) then
         for key, member in pairs(value) do
           if type(key) == "string" and key:match(IDENTIFIER) and type(member) == "function" then
             names[#names + 1] = "function " .. name .. "." .. key
