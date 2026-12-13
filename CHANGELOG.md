@@ -11,6 +11,12 @@ Changes are recorded by release. From 1.0.0, version numbers follow the [API pol
 - This follows the client: a Classic Era client loads AddOns whose only TOC files use the hyphen. The same file can give more facts than before, so this needs a minor version. See the [migration note](docs/MIGRATION-TOC-HYPHEN-SUFFIX.md).
 - `parseToc` now has a documentation comment, which the API report shows.
 
+### The Forever and Camelot TOC client suffixes (issue #110; `@wow-addon/toc-parser`, `@wow-addon/toc-metadata-adapter`)
+
+- `parseToc` reads `Name_Forever.toc` and `Name_Camelot.toc` as client-specific TOCs, with client family `mainline` and `tocSuffix` `Forever` or `Camelot`. The client stays `unknown`, because Forever is its own client and `WoWClient` has no value for it. Before, such a file got its whole file name as `name` and no family.
+- `selectTocVariant` treats these files as variants of the AddOn.
+- The same file can give more facts than before, so this needs a minor version. See the [migration note](docs/MIGRATION-TOC-FOREVER-SUFFIX.md).
+
 ## [1.0.0] - 2026-12-10
 
 The first stable version. The 80 exports of the eight packages from 0.8.0 are `@public`, and the three new packages are `@beta`. It is a GitHub release with package files and is not published on npm. See the [migration guide](docs/MIGRATION-v0.8-to-v1.0.md) for the changes that can affect your code.

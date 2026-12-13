@@ -27,6 +27,9 @@ const SUFFIXES: Readonly<Record<string, { client: WoWClient; family: WoWClientFa
   WoWLabs: { client: WoWClient.Retail, family: 'mainline' },
   Plunderstorm: { client: WoWClient.Retail, family: 'mainline' },
   WoWHack: { client: WoWClient.Retail, family: 'mainline' },
+  // Forever is its own client (interface 16001) in the mainline family, so the client is not guessed.
+  Forever: { client: WoWClient.Unknown, family: 'mainline' },
+  Camelot: { client: WoWClient.Unknown, family: 'mainline' },
 };
 
 const SUFFIX_SEPARATORS = ['_', '-'] as const;

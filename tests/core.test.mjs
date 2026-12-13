@@ -95,6 +95,7 @@ test('a client suffix after a hyphen gives the same metadata as after an undersc
     Cata: [WoWClient.CataclysmClassic, 'classic'], Mists: [WoWClient.MistsClassic, 'classic'],
     WoWLabs: [WoWClient.Retail, 'mainline'], Plunderstorm: [WoWClient.Retail, 'mainline'],
     WoWHack: [WoWClient.Retail, 'mainline'],
+    Forever: [WoWClient.Unknown, 'mainline'], Camelot: [WoWClient.Unknown, 'mainline'],
   };
   for (const [suffix, [client, clientFamily]] of Object.entries(suffixes)) {
     for (const separator of ['_', '-']) {
@@ -108,6 +109,17 @@ test('a client suffix after a hyphen gives the same metadata as after an undersc
   assert.equal(parseToc('', 'Addon/My-Addon-vanilla.toc').metadata.tocSuffix, 'Vanilla');
   const plain = parseToc('', 'Addon/My-Addon.toc').metadata;
   assert.deepEqual([plain.name, plain.client, plain.tocSuffix], ['My-Addon', WoWClient.Unknown, null]);
+});
+
+// Would fail if the Forever TOC suffixes were read as part of the AddOn name (issue #110).
+// Forever is its own client in the mainline family, so the client stays unknown rather than retail.
+test('the Forever and Camelot suffixes give the mainline family without a guessed client', () => {
+  for (const suffix of ['Forever', 'Camelot', 'forever', 'CAMELOT']) {
+    const { metadata } = parseToc('', `Addon/Addon_${suffix}.toc`);
+    assert.deepEqual([metadata.name, metadata.client, metadata.clientFamily, metadata.tocSuffix],
+      ['Addon', WoWClient.Unknown, 'mainline', suffix.charAt(0).toUpperCase() + suffix.slice(1).toLowerCase()], suffix);
+  }
+  assert.equal(parseToc('', 'Addon/Addon_Foreverish.toc').metadata.tocSuffix, null);
 });
 
 // Would fail if deduping one addon accidentally suppresses different addons' origin records.

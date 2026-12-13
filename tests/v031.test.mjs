@@ -86,6 +86,17 @@ test('a hyphen before the suffix selects the variant like an underscore, and bot
   assert.equal(both.issues[0].code, 'TOCSEL0003');
 });
 
+// Would fail if a Forever TOC were treated as another AddOn instead of a variant (issue #110).
+test('Forever and Camelot TOCs are variants of the AddOn and follow the supplied priority', () => {
+  const forever = candidate('A/Addon_Forever.toc');
+  const camelot = candidate('A/Addon-Camelot.toc');
+  const mainline = candidate('A/Addon_Mainline.toc');
+  const plain = candidate('A/Addon.toc');
+  const p = policy({ client: WoWClient.Retail, clientFamily: 'mainline', suffixPrecedence: ['Forever', 'Camelot', 'Mainline', null] });
+  for (const entries of permutations([plain, mainline, camelot, forever])) assert.deepEqual(select(entries, p, retail), selected(forever));
+  assert.deepEqual(select([plain, mainline, camelot], p, retail), selected(camelot));
+});
+
 test('best-priority ties are ambiguous with canonical sources, independent of input order', () => {
   const a = candidate('A/Addon_Vanilla.toc'); const b = candidate('B/Addon_Vanilla.toc');
   const first = select([b, a]); const second = select([a, b]);
