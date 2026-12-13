@@ -8,6 +8,10 @@ export interface TocParseOptions {
     readonly gameMode?: WoWGameMode;
 }
 /**
+ * Parses one TOC file. The client and client family come from `options.client`, or else from a client
+ * suffix in the file name after an underscore or a hyphen, such as `Name_Vanilla.toc` or `Name-Vanilla.toc`.
+ * The suffix is matched without regard to case. `metadata.name` is the file name without the suffix.
+ *
  * @public
  */
 export declare function parseToc(content: string, tocPath: string, options?: TocParseOptions): TocParseResult;

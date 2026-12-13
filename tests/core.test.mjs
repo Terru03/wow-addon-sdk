@@ -85,6 +85,31 @@ test('distinguishes client family, concrete game type and optional mode', () => 
   assert.equal(hardcore.metadata.gameMode, WoWGameMode.Hardcore);
 });
 
+// Would fail if a TOC that puts a hyphen before its client suffix lost its client (issue #108).
+// The Classic Era client loads AddOns whose only TOCs are named Name-Classic.toc.
+test('a client suffix after a hyphen gives the same metadata as after an underscore', () => {
+  const suffixes = {
+    Standard: [WoWClient.Retail, 'mainline'], Mainline: [WoWClient.Retail, 'mainline'],
+    Classic: [WoWClient.Unknown, 'classic'], Vanilla: [WoWClient.ClassicEra, 'classic'],
+    TBC: [WoWClient.BurningCrusadeClassic, 'classic'], Wrath: [WoWClient.WrathClassic, 'classic'],
+    Cata: [WoWClient.CataclysmClassic, 'classic'], Mists: [WoWClient.MistsClassic, 'classic'],
+    WoWLabs: [WoWClient.Retail, 'mainline'], Plunderstorm: [WoWClient.Retail, 'mainline'],
+    WoWHack: [WoWClient.Retail, 'mainline'],
+  };
+  for (const [suffix, [client, clientFamily]] of Object.entries(suffixes)) {
+    for (const separator of ['_', '-']) {
+      const { metadata } = parseToc('', `Addon/Addon${separator}${suffix}.toc`);
+      assert.deepEqual([metadata.name, metadata.client, metadata.clientFamily, metadata.tocSuffix],
+        ['Addon', client, clientFamily, suffix], separator + suffix);
+    }
+  }
+  // The suffix is matched without regard to case, and the rest of the name keeps its own hyphens.
+  assert.equal(parseToc('', 'Addon/My-Addon-vanilla.toc').metadata.name, 'My-Addon');
+  assert.equal(parseToc('', 'Addon/My-Addon-vanilla.toc').metadata.tocSuffix, 'Vanilla');
+  const plain = parseToc('', 'Addon/My-Addon.toc').metadata;
+  assert.deepEqual([plain.name, plain.client, plain.tocSuffix], ['My-Addon', WoWClient.Unknown, null]);
+});
+
 // Would fail if deduping one addon accidentally suppresses different addons' origin records.
 test('registry retains per-addon origin and distinct account/character scopes', () => {
   const a = parseToc('## SavedVariables: Shared, First\n## SavedVariablesPerCharacter: Player', 'A/A.toc').metadata;

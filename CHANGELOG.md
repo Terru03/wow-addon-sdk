@@ -4,7 +4,12 @@ Changes are recorded by release. From 1.0.0, version numbers follow the [API pol
 
 ## [Unreleased]
 
-No changes yet.
+### A hyphen before the TOC client suffix (issue #108; `@wow-addon/toc-parser`, `@wow-addon/toc-metadata-adapter`)
+
+- `parseToc` reads a client suffix after a hyphen, as in `Name-Vanilla.toc`, like one after an underscore. Such a file now gets the same `name`, `client`, `clientFamily` and `tocSuffix` as `Name_Vanilla.toc`. Before, it got its whole file name as `name` and no client.
+- `selectTocVariant` treats `Base-Suffix.toc` as a variant of `Base`. When `Base_Suffix.toc` and `Base-Suffix.toc` share the best priority, the result is `ambiguous`.
+- This follows the client: a Classic Era client loads AddOns whose only TOC files use the hyphen. The same file can give more facts than before, so this needs a minor version. See the [migration note](docs/MIGRATION-TOC-HYPHEN-SUFFIX.md).
+- `parseToc` now has a documentation comment, which the API report shows.
 
 ## [1.0.0] - 2026-12-10
 
