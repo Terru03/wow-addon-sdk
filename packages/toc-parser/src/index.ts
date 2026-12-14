@@ -295,6 +295,12 @@ export function parseToc(content: string, tocPath: string, options: TocParseOpti
     // Leading whitespace is part of a file path in TOC, not a comment prefix.
     const { clean, conditions } = extractConditions(line, tocPath, lineIndex, bomOffset);
     const path = clean.trimEnd();
+    // A line with only conditions names no file, so it is not a file entry.
+    if (path === '') {
+      addDiagnostic('warning', 'TOC0007', 'File entry has no path', whole);
+      kindEntry('invalid');
+      continue;
+    }
     const fileEntry = { path, source: whole, conditions };
     metadata.files.push(path);
     metadata.fileEntries.push(fileEntry);

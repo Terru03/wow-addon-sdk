@@ -8,6 +8,7 @@
 | `TOC0004` | warning | Empty list entry in a value that is not only spaces |
 | `TOC0005` | warning | TOC line is longer than 1024 bytes in UTF-8 |
 | `TOC0006` | warning | File path begins with whitespace |
+| `TOC0007` | warning | File entry has no path, because the line holds only conditions such as `[AllowLoad Glue]` |
 | `SV0001` | warning | Account/character scope clash for same addon ID |
 
 Treat codes as stable identifiers, not display strings. Diagnostics messages are English for v0.2 but may be localized by downstream adapters.
