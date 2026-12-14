@@ -85,7 +85,9 @@ export function createXmlWorker({ timeoutMs = 10000, maxOutputBytes = 32 * 1024 
   return {
     analyze: function analyze(request) {
       if (closed) return Promise.reject(error('xml-worker-closed'));
-      if (request !== null && typeof request === 'object' && Object.hasOwn(request, 'inlineOptions') && !Object.hasOwn(request, 'providerOptions')) {
+      // Reject a malformed request before a deadline is armed, so it cannot later stop a healthy worker.
+      if (request === null || typeof request !== 'object' || Array.isArray(request)) return Promise.reject(error('xml-worker-protocol'));
+      if (Object.hasOwn(request, 'inlineOptions') && !Object.hasOwn(request, 'providerOptions')) {
         return Promise.reject(error('xml-worker-protocol'));
       }
       if (restarting || active?.pending) return Promise.reject(error('xml-worker-busy'));

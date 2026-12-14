@@ -44,6 +44,32 @@ const LUA_51_KEYWORDS = new Set([
   'true', 'until', 'while',
 ]);
 
+// The client reads at most 1024 bytes of each line. The file is UTF-8, so a non-ASCII character takes 2 to 4 bytes.
+const LINE_BYTES = 1024;
+
+/** The UTF-16 length of the longest start of `text` whose UTF-8 form fits in LINE_BYTES. */
+function linePrefixLength(text: string): number {
+  if (text.length * 3 <= LINE_BYTES) return text.length;
+  let bytes = 0;
+  for (let index = 0; index < text.length;) {
+    const point = text.codePointAt(index)!;
+    const size = point < 0x80 ? 1 : point < 0x800 ? 2 : point < 0x10000 ? 3 : 4;
+    if (bytes + size > LINE_BYTES) return index;
+    bytes += size;
+    index += point > 0xffff ? 2 : 1;
+  }
+  return text.length;
+}
+
+/** Conditions in a form that ignores their order, spacing and upper/lower case. */
+// The values of a condition form a set, so their order and repeats do not change the key.
+function conditionKey(conditions: readonly InlineCondition[]): string {
+  return conditions.map((condition) => {
+    const values = [...new Set(condition.values.map((value) => value.toLowerCase()))].sort();
+    return `${condition.name.toLowerCase()} ${values.join(',')}`;
+  }).sort().join('|');
+}
+
 function source(file: string, line: number, begin: number, end: number): SourceReference {
   return { file, range: { start: { line, column: begin }, end: { line, column: Math.max(begin, end) } } };
 }
@@ -133,7 +159,8 @@ export function parseToc(content: string, tocPath: string, options: TocParseOpti
     }
     record.values.push(value);
   };
-  const seenSavedVariables = new Map<string, SavedVariableScope>();
+  // The condition keys under which each SavedVariables name was declared. '' means no condition.
+  const seenSavedVariables = new Map<string, string[]>();
   const addDiagnostic = (
     severity: Diagnostic['severity'], code: string, message: string, ref: SourceReference,
   ): void => { diagnostics.push({ severity, code, message, source: ref }); };
@@ -157,7 +184,7 @@ export function parseToc(content: string, tocPath: string, options: TocParseOpti
         : startOriginal;
       const ref = source(tocPath, line, baseColumn + startOriginal, baseColumn + endOriginal);
       if (token) result.push({ value: token, source: ref });
-      else if (value.length > 0) addDiagnostic('warning', 'TOC0004', `Empty item in ${label}`, ref);
+      else if (value.trim().length > 0) addDiagnostic('warning', 'TOC0004', `Empty item in ${label}`, ref);
       start += segment.length + 1;
     }
     return result;
@@ -166,13 +193,12 @@ export function parseToc(content: string, tocPath: string, options: TocParseOpti
   const lines = content.split(/\r\n|\n|\r/);
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const original = lines[lineIndex] ?? '';
-    // The game processes only the first 1024 characters of each line.
-    const effective = original.slice(0, 1024);
+    const effective = original.slice(0, linePrefixLength(original));
     const bomOffset = lineIndex === 0 && effective.startsWith('\uFEFF') ? 1 : 0;
     const line = effective.slice(bomOffset);
     const whole = source(tocPath, lineIndex, 0, original.length);
-    if (original.length > 1024) {
-      addDiagnostic('warning', 'TOC0005', 'Game client ignores text after character 1024', whole);
+    if (effective.length < original.length) {
+      addDiagnostic('warning', 'TOC0005', 'Game client ignores text after byte 1024', whole);
     }
     const kindEntry = (kind: TocEntry['kind'], props: Partial<TocEntry> = {}): void => {
       entries.push({ kind, raw: original, source: whole, ...props });
@@ -237,10 +263,15 @@ export function parseToc(content: string, tocPath: string, options: TocParseOpti
         for (const item of csv()) {
           const validIdentifier = LUA_GLOBAL.test(item.value) && !LUA_51_KEYWORDS.has(item.value);
           if (!validIdentifier) addDiagnostic('warning', 'TOC0003', `Invalid Lua identifier: ${item.value}`, item.source);
-          if (seenSavedVariables.has(item.value)) {
+          // Declarations under different conditions can be for different game types, so only
+          // one without a condition or one under the same conditions is a repeat.
+          const key = conditionKey(conditions);
+          const earlier = seenSavedVariables.get(item.value) ?? [];
+          if (earlier.some((other) => other === '' || key === '' || other === key)) {
             addDiagnostic('warning', 'TOC0002', `Repeated SavedVariables name: ${item.value}`, item.source);
           }
-          seenSavedVariables.set(item.value, scope);
+          earlier.push(key);
+          seenSavedVariables.set(item.value, earlier);
           appendUnique(list, item.value);
           metadata.savedVariableDeclarations.push({
             name: item.value, scope, validIdentifier, source: item.source, conditions,

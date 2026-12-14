@@ -78,14 +78,14 @@ test('template children are named after the inheriting frame', () => {
     '<Frame name="Unknown" inherits="Blizzard, base"/></Ui>';
   const result = analyze(content);
   assert.equal(result.complete, true);
+  // A frame inside a template is declared only for an inheriting frame, and a fixed name only once.
   assert.deepEqual(names(result), [
-    'Fixed',
     'I', 'IA', 'IB', 'IBA', 'Fixed', 'ITex', 'IZ',
-    'TopA', 'TopB', 'TopBA', 'Fixed', 'TopTex',
+    'TopA', 'TopB', 'TopBA', 'TopTex',
     'P', 'PQ', 'PQA',
     'Early', 'Unknown']);
   // Template children point to their place in the template.
-  const ia = result.declarations[2], fixed = result.declarations[5];
+  const ia = result.declarations[1], fixed = result.declarations[4];
   assert.equal(text(content, ia.source), '$parentA');
   assert.equal(ia.source.range.start.column, content.indexOf('$parentA'));
   assert.equal(fixed.source.range.start.column, content.indexOf('Fixed'));
@@ -139,8 +139,8 @@ test('a frame with another virtual value makes the names below it unknown', () =
     '<Frame name="U" virtual="true"><Frames><Frame name="$parentU"/></Frames></Frame><Frame name="I" inherits="T"/></Ui>';
   const result = analyze(content);
   assert.deepEqual(result.diagnostics.map(d => d.code), ['XUI0004', 'XUI0004']);
-  // Fixed is declared once in the template, as before, and once for I.
-  assert.deepEqual(names(result), ['Fixed', 'I', 'Fixed']);
+  // Fixed is declared for I, which inherits the template, not where the template is defined.
+  assert.deepEqual(names(result), ['I', 'Fixed']);
   assert.deepEqual(result.templates[0].children.map(c => [c.name, c.parent]), [[null, null], ['C', 0], ['Fixed', 0]]);
 });
 

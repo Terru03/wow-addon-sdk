@@ -560,7 +560,7 @@ function copySource(value: SourceReference): SourceReference {
 
 function validGlobalProjection(value: unknown): value is GlobalDeclaration {
   return record(value) && nonempty(value.name) && nonempty(value.addonId) &&
-    typeof value.kind === 'string' && ['saved-variable', 'frame', 'lua-global'].includes(value.kind) &&
+    typeof value.kind === 'string' && ['saved-variable', 'frame', 'lua-global', 'game-api'].includes(value.kind) &&
     (!Object.hasOwn(value, 'scope') || value.scope === 'account' || value.scope === 'character') &&
     typeof value.activationState === 'string' && ['conditional', 'unconditional', 'unknown'].includes(value.activationState) &&
     validSource(value.source) && (!Object.hasOwn(value, 'conditions') ||

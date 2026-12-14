@@ -54,7 +54,14 @@ const SEPARATORS = /[\\/]+/;
 const DEVICE = /^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[1-9¹²³]) *(?:\.|$)/i;
 const MISSING: FileReferenceResult = { status: 'missing' };
 const UNREADABLE: FileReferenceResult = { status: 'unreadable' };
-const foldCase = (name: string): string => name.replace(/[A-Z]/g, letter => letter.toLowerCase());
+/**
+ * Windows compares names one character at a time without regard to case, also outside A-Z (`ä` and `Ä`).
+ * A character whose upper case is longer, such as `ß`, stays as it is, as on Windows.
+ */
+const foldCase = (name: string): string => Array.from(name, character => {
+  const upper = character.toUpperCase();
+  return upper.length === character.length ? upper : character;
+}).join('');
 const rejected = (reason: FileReferenceRejection): FileReferenceResult => ({ status: 'rejected', reason });
 
 /** A file that disappears during the check is missing. Every other failure means that it could not be read. */
