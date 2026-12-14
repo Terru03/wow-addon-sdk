@@ -261,13 +261,15 @@ MyAddonDB = nil
 MyAddonFrame = nil
 ```
 
-To use it for your own AddOn, name your AddOn first, then the AddOns it depends on. `--out` saves the file. Save it anywhere inside your AddOn's folder; Lua Language Server finds it without a change to your settings.
+To use it for your own AddOn, name your AddOn first, then the AddOns it depends on. `--out` and its file come last and save the file. Save it anywhere inside your AddOn's folder; Lua Language Server finds it without a change to your settings.
+
+For a folder, the script reads `MyAddon.toc`, or else the only TOC with a client suffix, such as `MyAddon_Mainline.toc`. If the folder has several, name the `.toc` file instead of the folder, for example `"C:\Path\To\MyAddon\MyAddon_Vanilla.toc"`.
 
 ```powershell
 node examples/luals-globals/create.mjs "C:\Path\To\MyAddon" "C:\Path\To\OtherAddon" --out "C:\Path\To\MyAddon\Generated\AddOnGlobals.lua"
 ```
 
-The script reads only the files listed in each `.toc` file, and skips a listed file that is outside the AddOn's folder, such as `../Other/File.lua`. Names that apply only to some game versions are left out. Frame names that start with `$parent` are worked out by the rules seen in the game. Templates are passed on in load order, with each AddOn's dependencies first. This package is also still in beta.
+The script reads only the files listed in each `.toc` file, and skips a listed file that is outside the AddOn's folder, such as `../Other/File.lua`, or that cannot be read, such as a missing file. It names each skipped file. Names that apply only to some game versions are left out. Frame names that start with `$parent` are worked out by the rules seen in the game. Templates are passed on in load order, with each AddOn's dependencies first. This package is also still in beta.
 
 ### Names that the game provides
 

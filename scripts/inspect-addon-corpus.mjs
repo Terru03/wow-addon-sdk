@@ -356,7 +356,7 @@ function checkParse(content, filename, parsed) {
   }
   metrics.savedVariableDeclarations += parsed.metadata.savedVariableDeclarations.length;
   for (const diagnostic of parsed.diagnostics) {
-    assert.ok(['TOC0001', 'TOC0002', 'TOC0003', 'TOC0004', 'TOC0005', 'TOC0006'].includes(diagnostic.code));
+    assert.ok(['TOC0001', 'TOC0002', 'TOC0003', 'TOC0004', 'TOC0005', 'TOC0006', 'TOC0007'].includes(diagnostic.code));
     assert.equal(diagnostic.severity, diagnostic.code === 'TOC0001' ? 'error' : 'warning');
     metrics.diagnosticsByCode[diagnostic.code] = (metrics.diagnosticsByCode[diagnostic.code] ?? 0) + 1;
     metrics.diagnosticsBySeverity[diagnostic.severity]++;

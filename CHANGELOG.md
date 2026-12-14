@@ -4,7 +4,19 @@ Changes are recorded by release. From 1.0.0, version numbers follow the [API pol
 
 ## [Unreleased]
 
-No changes yet.
+Fixes from the harness review of 2026-12-14. No exports or types change. `parseToc` has a new diagnostic code, so this is a minor version.
+
+### `@wow-addon/toc-parser`
+
+- A TOC line that holds only conditions, such as `[AllowLoad Glue]`, is no longer a file entry. Before, it added an empty path to `files` and `fileEntries` with no diagnostic, and `checkFileReferences` then reported a blank name. The line is now an `invalid` entry with the new warning `TOC0007` (File entry has no path). A file line with conditions and a path, such as `Core.lua [AllowLoad Game]`, is unchanged.
+
+### Example and tooling
+
+- `examples/luals-globals/create.mjs`:
+  - skips a listed `.lua` or `.xml` file that cannot be read, such as a missing file, names it on stderr and keeps the other names. Before, it stopped with an unhandled `ENOENT` and printed nothing.
+  - accepts a `.toc` file as well as a folder. For a folder without `<folder name>.toc`, it reads the only TOC with a client suffix, such as `ZilverUI_Mainline.toc`, and exits with 2 when there are several. Before, an AddOn with only suffixed TOCs, such as the repository's ZilverUI example, stopped with `ENOENT`.
+  - exits with 2 when an AddOn follows `--out <file>`. Before, that AddOn was left out without a message.
+- The TOC checks of the corpus tool and of the selected-source tool accept `TOC0007`.
 
 ## [1.1.0] - 2026-12-14
 

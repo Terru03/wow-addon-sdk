@@ -210,7 +210,11 @@ function verifyToc(parsed, content, filename) {
         const row = custom.get(key) ?? {name, values: []}; row.values.push(directive.value); custom.set(key, row);
       }
     } else {
-      assert.equal(entry.kind, 'file'); const value = projection(effective, index, bom);
+      const value = projection(effective, index, bom);
+      if (value.clean.trimEnd() === '') {
+        assert.equal(entry.kind, 'invalid'); diagnostic('warning', 'TOC0007', 'File entry has no path', entry.source); continue;
+      }
+      assert.equal(entry.kind, 'file');
       const expected = {path: value.clean.trimEnd(), source: entry.source, conditions: value.conditions};
       assert.deepEqual(entry.fileEntry, expected); expectedFiles.push(expected); references.push(entry.source);
       if (/^\s+/u.test(expected.path)) diagnostic('warning', 'TOC0006', 'Leading whitespace belongs to the filename', entry.source);

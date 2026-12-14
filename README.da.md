@@ -261,13 +261,15 @@ MyAddonDB = nil
 MyAddonFrame = nil
 ```
 
-Til din egen AddOn angiver du først din AddOn og derefter de AddOns, den afhænger af. `--out` gemmer filen. Gem den et vilkårligt sted i din AddOns mappe; Lua Language Server finder den uden ændringer i dine indstillinger.
+Til din egen AddOn angiver du først din AddOn og derefter de AddOns, den afhænger af. `--out` og filnavnet kommer til sidst og gemmer filen. Gem den et vilkårligt sted i din AddOns mappe; Lua Language Server finder den uden ændringer i dine indstillinger.
+
+For en mappe læser scriptet `MyAddon.toc` eller ellers den eneste TOC med et klient-suffiks, fx `MyAddon_Mainline.toc`. Har mappen flere, angiver du `.toc`-filen i stedet for mappen, fx `"C:\Path\To\MyAddon\MyAddon_Vanilla.toc"`.
 
 ```powershell
 node examples/luals-globals/create.mjs "C:\Path\To\MyAddon" "C:\Path\To\OtherAddon" --out "C:\Path\To\MyAddon\Generated\AddOnGlobals.lua"
 ```
 
-Scriptet læser kun de filer, der står i hver `.toc`-fil. Navne, der kun gælder for nogle spilversioner, bliver udeladt. Frame-navne, der begynder med `$parent`, regnes ud efter de regler, spillet bruger. Skabeloner sendes videre i indlæsningsrækkefølge, med hver AddOns afhængigheder først. Pakken er også stadig i beta.
+Scriptet læser kun de filer, der står i hver `.toc`-fil. En fil på listen, der ikke kan læses, fx fordi den mangler, springes over og nævnes. Navne, der kun gælder for nogle spilversioner, bliver udeladt. Frame-navne, der begynder med `$parent`, regnes ud efter de regler, spillet bruger. Skabeloner sendes videre i indlæsningsrækkefølge, med hver AddOns afhængigheder først. Pakken er også stadig i beta.
 
 ### Navne, som spillet selv har
 

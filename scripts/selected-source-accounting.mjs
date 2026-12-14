@@ -7,7 +7,7 @@ import {isCorpusFailureCode, isCorpusFailurePhase} from './selected-source-failu
 const LANGUAGES = ['toc', 'lua', 'xml'];
 const APIS = ['parseToc', 'parseXml', 'analyzeLua', 'analyzeXml', 'mapXmlValueRanges'];
 const DIAGNOSTICS = new Set([
-  'TOC0001', 'TOC0002', 'TOC0003', 'TOC0004', 'TOC0005', 'TOC0006',
+  'TOC0001', 'TOC0002', 'TOC0003', 'TOC0004', 'TOC0005', 'TOC0006', 'TOC0007',
   'LUA0001', 'LUA0002', 'LUA0003', 'LUA0004', 'LUA0005',
   'XML0001', 'XML0002', 'XML0003', 'XML0004', 'XML0005', 'XML0006',
   'XUI0001', 'XUI0002', 'XUI0003', 'XUI0004', 'SV0001',
