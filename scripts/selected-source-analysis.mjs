@@ -109,7 +109,9 @@ function verifyToc(parsed, content, filename) {
     return colonFields.has(name) || /^(?:title|notes)-[a-z]{4}$/u.test(name) ? word : null;
   }
   const saved = [], expectedFiles = [], expectedDirectives = [], diagnostics = [], references = [], seenSaved = new Map();
-  const conditionKey = conditions => conditions.map(row => `${row.name} ${row.values.join(',')}`.toLowerCase()).sort().join('|');
+  // Condition values form a set: their order and repeats do not change the key.
+  const conditionKey = conditions => conditions.map(row =>
+    `${row.name.toLowerCase()} ${[...new Set(row.values.map(value => value.toLowerCase()))].sort().join(',')}`).sort().join('|');
   // The UTF-16 length of the longest start of a line whose UTF-8 form fits in the client's 1024 bytes.
   const linePrefixLength = text => {
     let bytes = 0, index = 0;

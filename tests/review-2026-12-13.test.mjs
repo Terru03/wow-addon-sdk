@@ -63,6 +63,9 @@ test('TOC0002 ignores the same SavedVariables name under different conditions', 
   assert.deepEqual(codes(toc(['## SavedVariables [AllowLoadGameType classic]: DB', '## SavedVariables [allowloadgametype CLASSIC]: DB'])), ['TOC0002']);
   assert.deepEqual(codes(toc(['## SavedVariables: DB', '## SavedVariablesPerCharacter [AllowLoadGameType classic]: DB'])), ['TOC0002']);
   assert.deepEqual(codes(toc(['## SavedVariables [AllowLoadGameType classic]: DB', '## SavedVariables: DB'])), ['TOC0002']);
+  // The values of a condition are a set: another order is the same condition.
+  assert.deepEqual(codes(toc(['## SavedVariables [AllowLoadGameType classic,mainline]: DB',
+    '## SavedVariables [AllowLoadGameType mainline, classic]: DB'])), ['TOC0002']);
 });
 
 test('the TOC line limit counts the 1024 bytes of the UTF-8 line', () => {
@@ -83,7 +86,8 @@ test('the TOC verifier of the selected-source tool accepts hyphen and Forever su
   const inlineProfile = JSON.parse(readFileSync(new URL('../examples/xml-inline-lua-profile.json', import.meta.url), 'utf8'));
   for (const [sourcePath, content] of [['Shared/Shared-Vanilla.toc', 'One.lua'], ['Shared/Shared_Forever.toc', 'One.lua'],
     ['Shared/Shared.toc', `## SavedVariables: \n## Title: ${'中'.repeat(400)}\n## SavedVariables [AllowLoadGameType classic]: DB\n` +
-      '## SavedVariables [AllowLoadGameType mainline]: DB']]) {
+      '## SavedVariables [AllowLoadGameType mainline]: DB'],
+    ['Shared/Shared.toc', '## SavedVariables [AllowLoadGameType classic,mainline]: DB\n## SavedVariables [AllowLoadGameType mainline,classic]: DB']]) {
     const input = {language: 'toc', content, sourcePath, addonId: 'A', conditions: [], luaProfile: 'bounded', allowShebang: false,
       xmlPolicy, inlineProfile};
     const reply = {result: {language: 'toc', parsed: parseToc(content, sourcePath)}, confirmedApiCalls: receipts(), failure: null};

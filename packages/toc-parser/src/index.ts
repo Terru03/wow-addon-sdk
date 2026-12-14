@@ -62,8 +62,12 @@ function linePrefixLength(text: string): number {
 }
 
 /** Conditions in a form that ignores their order, spacing and upper/lower case. */
+// The values of a condition form a set, so their order and repeats do not change the key.
 function conditionKey(conditions: readonly InlineCondition[]): string {
-  return conditions.map((condition) => `${condition.name} ${condition.values.join(',')}`.toLowerCase()).sort().join('|');
+  return conditions.map((condition) => {
+    const values = [...new Set(condition.values.map((value) => value.toLowerCase()))].sort();
+    return `${condition.name.toLowerCase()} ${values.join(',')}`;
+  }).sort().join('|');
 }
 
 function source(file: string, line: number, begin: number, end: number): SourceReference {
