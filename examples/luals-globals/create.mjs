@@ -2,6 +2,7 @@
 // Usage: node examples/luals-globals/create.mjs <AddOn folder>... [--out <file>]
 // Without --out, the text is printed. Only files listed in each AddOn's .toc file are read.
 // Lines with conditions or path variables, and Include elements in XML, are not followed.
+// A TOC line that leads outside the AddOn folder, such as ../Other/File.lua or a link to another folder, is skipped.
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseToc } from '@wow-addon/toc-parser';
@@ -29,8 +30,16 @@ const policy = {
 const addons = folders.map(folder => {
   const addon = path.basename(path.resolve(folder));
   // Messages show paths that start at the AddOn folder, for example MyAddon/Core.lua.
-  const read = file => fs.readFileSync(path.join(folder, ...file.split(/[\\/]/)), 'utf8');
-  return { addon, read, toc: parseToc(read(`${addon}.toc`), `${addon}/${addon}.toc`) };
+  const resolve = file => path.join(folder, ...file.split(/[\\/]/));
+  const read = file => fs.readFileSync(resolve(file), 'utf8');
+  const root = fs.realpathSync(folder);
+  const outside = file => {
+    let real;
+    try { real = fs.realpathSync(resolve(file)); } catch { return false; } // A missing file fails when it is read.
+    const relative = path.relative(root, real);
+    return relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative);
+  };
+  return { addon, read, outside, toc: parseToc(read(`${addon}.toc`), `${addon}/${addon}.toc`) };
 });
 const ordered = [], placed = new Set();
 function place(item, visiting = new Set()) {
@@ -48,11 +57,15 @@ addons.forEach(item => place(item));
 const declarations = [];
 // Templates from earlier XML files, in load order, so that their named children are found.
 let templates = [];
-for (const { addon, read, toc } of ordered) {
+for (const { addon, read, outside, toc } of ordered) {
   declarations.push(...toGlobalDeclarations([toc.metadata]));
   for (const entry of toc.metadata.fileEntries) {
     if (entry.conditions.length > 0 || entry.path.includes('[')) continue;
     const label = `${addon}/${entry.path.replace(/\\/g, '/')}`;
+    if (outside(entry.path)) {
+      console.error(`Skipped ${label}: outside the AddOn folder`);
+      continue;
+    }
     if (/\.lua$/i.test(entry.path)) declarations.push(...analyzeLua(read(entry.path), label, { addonId: addon }).declarations);
     else if (/\.xml$/i.test(entry.path)) {
       const result = analyzeXml(read(entry.path), label, { addonId: addon, policy, templates });
