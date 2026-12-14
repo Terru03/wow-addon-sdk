@@ -1,6 +1,6 @@
 # Migration: a hyphen before the TOC client suffix
 
-This change is in the next minor version after 1.0.0 (issue #108). It changes results of `parseToc` in `@wow-addon/toc-parser` and of `selectTocVariant` in `@wow-addon/toc-metadata-adapter`. No types change.
+This change is part of version 1.1.0 (issue #108). It changes results of `parseToc` in `@wow-addon/toc-parser` and of `selectTocVariant` in `@wow-addon/toc-metadata-adapter`. No types change.
 
 ## Why
 
