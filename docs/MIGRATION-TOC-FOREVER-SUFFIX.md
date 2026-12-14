@@ -1,6 +1,6 @@
 # Migration: the Forever and Camelot TOC client suffixes
 
-This change is in the next minor version after 1.0.0 (issue #110). It changes results of `parseToc` in `@wow-addon/toc-parser` and of `selectTocVariant` in `@wow-addon/toc-metadata-adapter`. No types change.
+This change is part of version 1.1.0 (issue #110). It changes results of `parseToc` in `@wow-addon/toc-parser` and of `selectTocVariant` in `@wow-addon/toc-metadata-adapter`. No types change.
 
 ## Why
 

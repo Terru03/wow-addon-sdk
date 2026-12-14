@@ -20,6 +20,8 @@ v0.8.0 is the first version with package files, as a GitHub pre-release. It chan
 
 v1.0.0 is the first stable version. The 80 exports of the eight packages from v0.8.0 are `@public`, and the fields of the oldest four are `readonly` ([#103](https://github.com/Zilvereyes/wow-addon-sdk/issues/103)). Three new packages are included as `@beta`: `file-references` finds missing files and wrong upper/lower case in paths ([#83](https://github.com/Zilvereyes/wow-addon-sdk/issues/83)), `luals-globals` writes the global names of AddOns in a file for Lua Language Server ([#84](https://github.com/Zilvereyes/wow-addon-sdk/issues/84)), and `game-api-names` reads the names that the game provides, collected by a dump AddOn in the user's own game ([#85](https://github.com/Zilvereyes/wow-addon-sdk/issues/85)). XML analysis also works out `$parent` names and the children of templates ([#79](https://github.com/Zilvereyes/wow-addon-sdk/issues/79)). See the [migration guide](MIGRATION-v0.8-to-v1.0.md).
 
+v1.1.0 reads TOC files with a hyphen before the client suffix, as in `Name-Vanilla.toc` ([#108](https://github.com/Zilvereyes/wow-addon-sdk/issues/108)), and the `Forever` and `Camelot` suffixes ([#110](https://github.com/Zilvereyes/wow-addon-sdk/issues/110)). It also has the fixes from the code review of 2026-12-13. No exports or types change. See the migration notes for [the hyphen](MIGRATION-TOC-HYPHEN-SUFFIX.md) and [the Forever and Camelot suffixes](MIGRATION-TOC-FOREVER-SUFFIX.md).
+
 PR #30 implements private tooling for traversal from the selected TOC, supervised parsing of referenced Lua and XML, and resolution with original source positions. The first full runs did not finish within the operation limit. Later runs did, and a full run was [accepted with known deviations](STAGE-7-ACCEPTANCE.md) on 2026-12-07. See the [implementation plan](IMPLEMENTATION-SELECTED-SOURCE-GRAPH.md) and [corpus evidence](REVIEW-SELECTED-SOURCE-CORPUS.md).
 
 See also the [v0.1 → v0.2 migration guide](MIGRATION-v0.1-to-v0.2.md).
@@ -51,7 +53,7 @@ Those capabilities belong to separately versioned future adapters and analysis p
 
 ## Roadmap
 
-The versions up to `1.0.0` are finished. Versions `0.3.0` to `0.7.0` exist only as source code.
+The versions up to `1.1.0` are finished. Versions `0.3.0` to `0.7.0` exist only as source code.
 
 | Version | Content |
 | --- | --- |
@@ -65,12 +67,9 @@ The versions up to `1.0.0` are finished. Versions `0.3.0` to `0.7.0` exist only 
 | `0.7.0` | Explicit inline Lua contexts, disjoint source mapping and opt-in corpus composition |
 | `0.8.0` | Literal names in `_G`, TOC headings as comments, reports of skipped XML handlers and undeclared `xsi`. Private tooling for the selected-source reference graph, [accepted with known deviations](STAGE-7-ACCEPTANCE.md). |
 | `1.0.0` | **Consumer API Stability**: eight `@public` packages with `readonly` fields and rules for new versions. Three new `@beta` packages for file references, Lua Language Server globals and game API names. `$parent` names and XML templates. |
+| `1.1.0` | TOC client suffixes after a hyphen, the `Forever` and `Camelot` suffixes, and the fixes from the code review of 2026-12-13. |
 
-The remaining work is in GitHub issues. [#89](https://github.com/Zilvereyes/wow-addon-sdk/issues/89) gives an overview and a suggested order.
-
-| Open work | Issue |
-| --- | --- |
-| Check with the VS Code extension and the GitHub release of `1.0.0` | [#104](https://github.com/Zilvereyes/wow-addon-sdk/issues/104) |
+No planned work is open. New work starts as a [GitHub issue](https://github.com/Zilvereyes/wow-addon-sdk/issues).
 
 Publishing on npm is [postponed](https://github.com/Zilvereyes/wow-addon-sdk/issues/86#issuecomment-7532774868) until someone needs it.
 

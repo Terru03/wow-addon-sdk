@@ -4,6 +4,12 @@ Changes are recorded by release. From 1.0.0, version numbers follow the [API pol
 
 ## [Unreleased]
 
+No changes yet.
+
+## [1.1.0] - 2026-12-14
+
+The TOC parser reads two more kinds of client-specific TOC file names, and this version has the fixes from the code review of 2026-12-13. No exports or types change. The same TOC file can give more facts than in 1.0.0, so this is a minor version. See the migration notes for [the hyphen](docs/MIGRATION-TOC-HYPHEN-SUFFIX.md) and [the Forever and Camelot suffixes](docs/MIGRATION-TOC-FOREVER-SUFFIX.md).
+
 ### A hyphen before the TOC client suffix (issue #108; `@wow-addon/toc-parser`, `@wow-addon/toc-metadata-adapter`)
 
 - `parseToc` reads a client suffix after a hyphen, as in `Name-Vanilla.toc`, like one after an underscore. Such a file now gets the same `name`, `client`, `clientFamily` and `tocSuffix` as `Name_Vanilla.toc`. Before, it got its whole file name as `name` and no client.
@@ -303,6 +309,7 @@ This is the first version with package files, as a GitHub pre-release. It is not
 
 - Initial prototype: TOC parser, metadata model and SavedVariables registry.
 
-[Unreleased]: https://github.com/Zilvereyes/wow-addon-sdk/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Zilvereyes/wow-addon-sdk/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/Zilvereyes/wow-addon-sdk/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Zilvereyes/wow-addon-sdk/releases/tag/v1.0.0
 [0.8.0]: https://github.com/Zilvereyes/wow-addon-sdk/releases/tag/v0.8.0
