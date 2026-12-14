@@ -8,7 +8,7 @@
 
 Det er et sæt byggeklodser til programmører, skrevet i TypeScript. Det er ikke selv en AddOn, og du skal ikke installere det i spillet.
 
-> **Status:** version 1.1.0. Funktionerne i otte pakker er stabile: de ændrer sig kun, som [API-politikken](docs/API-POLICY.md#rules-for-public-exports) tillader (på engelsk). `file-references`, `luals-globals` og `game-api-names` er stadig i beta og kan ændre sig. Den er ikke udgivet på npm, så du henter den fra GitHub.
+> **Status:** version 1.2.0. Funktionerne i otte pakker er stabile: de ændrer sig kun, som [API-politikken](docs/API-POLICY.md#rules-for-public-exports) tillader (på engelsk). `file-references`, `luals-globals` og `game-api-names` er stadig i beta og kan ændre sig. Den er ikke udgivet på npm, så du henter den fra GitHub.
 
 **På denne side:** [Hvad er det?](#hvad-er-det) · [Er det noget for mig?](#er-det-noget-for-mig) · [Prøv det](#prøv-det-på-5-minutter) · [Tjek din egen AddOn](#tjek-din-egen-addon) · [Brug det i kode](#brug-det-i-din-egen-kode) · [Hvad det ikke gør](#hvad-det-ikke-gør) · [Problemer](#almindelige-problemer) · [Ordliste](#ordliste)
 
@@ -289,7 +289,7 @@ node examples/game-api-names/convert.mjs "C:\Path\To\WTF\Account\MyAccount\Saved
 
 Pakkerne er ikke på npm, så du installerer dem fra filer:
 
-1. Åbn [udgivelsen v1.1.0](https://github.com/Zilvereyes/wow-addon-sdk/releases/tag/v1.1.0), og hent alle elleve `.tgz`-filer.
+1. Åbn [udgivelsen v1.2.0](https://github.com/Zilvereyes/wow-addon-sdk/releases/tag/v1.2.0), og hent alle elleve `.tgz`-filer.
 2. Læg dem i en mappe med navnet `sdk-packages` i dit projekt, ved siden af din `package.json`. Behold mappen, for npm bruger filerne igen senere.
 3. Åbn en terminal i dit projekt, og installér dem alle på én gang. De har brug for hinanden, så én fil alene virker ikke.
 

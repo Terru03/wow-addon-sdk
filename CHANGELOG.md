@@ -4,7 +4,11 @@ Changes are recorded by release. From 1.0.0, version numbers follow the [API pol
 
 ## [Unreleased]
 
-Fixes from the harness review of 2026-12-14. No exports or types change. `parseToc` has a new diagnostic code, so this is a minor version.
+No changes yet.
+
+## [1.2.0] - 2026-12-14
+
+This version has the fixes from the harness review of 2026-12-14. No exports or types change. `parseToc` has a new diagnostic code, `TOC0007`, so this is a minor version.
 
 ### `@wow-addon/toc-parser`
 
@@ -321,7 +325,8 @@ This is the first version with package files, as a GitHub pre-release. It is not
 
 - Initial prototype: TOC parser, metadata model and SavedVariables registry.
 
-[Unreleased]: https://github.com/Zilvereyes/wow-addon-sdk/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Zilvereyes/wow-addon-sdk/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Zilvereyes/wow-addon-sdk/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Zilvereyes/wow-addon-sdk/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Zilvereyes/wow-addon-sdk/releases/tag/v1.0.0
 [0.8.0]: https://github.com/Zilvereyes/wow-addon-sdk/releases/tag/v0.8.0
