@@ -22,6 +22,8 @@ v1.0.0 is the first stable version. The 80 exports of the eight packages from v0
 
 v1.1.0 reads TOC files with a hyphen before the client suffix, as in `Name-Vanilla.toc` ([#108](https://github.com/Zilvereyes/wow-addon-sdk/issues/108)), and the `Forever` and `Camelot` suffixes ([#110](https://github.com/Zilvereyes/wow-addon-sdk/issues/110)). It also has the fixes from the code review of 2026-12-13. No exports or types change. See the migration notes for [the hyphen](MIGRATION-TOC-HYPHEN-SUFFIX.md) and [the Forever and Camelot suffixes](MIGRATION-TOC-FOREVER-SUFFIX.md).
 
+v1.2.0 has the fixes from the harness review of 2026-12-14. `parseToc` gives the new warning `TOC0007` for a TOC line that holds only conditions, instead of an empty file path. The Lua Language Server example skips files it cannot read and accepts AddOns with only suffixed TOC files. No exports or types change.
+
 PR #30 implements private tooling for traversal from the selected TOC, supervised parsing of referenced Lua and XML, and resolution with original source positions. The first full runs did not finish within the operation limit. Later runs did, and a full run was [accepted with known deviations](STAGE-7-ACCEPTANCE.md) on 2026-12-07. See the [implementation plan](IMPLEMENTATION-SELECTED-SOURCE-GRAPH.md) and [corpus evidence](REVIEW-SELECTED-SOURCE-CORPUS.md).
 
 See also the [v0.1 → v0.2 migration guide](MIGRATION-v0.1-to-v0.2.md).
@@ -53,7 +55,7 @@ Those capabilities belong to separately versioned future adapters and analysis p
 
 ## Roadmap
 
-The versions up to `1.1.0` are finished. Versions `0.3.0` to `0.7.0` exist only as source code.
+The versions up to `1.2.0` are finished. Versions `0.3.0` to `0.7.0` exist only as source code.
 
 | Version | Content |
 | --- | --- |
@@ -68,6 +70,7 @@ The versions up to `1.1.0` are finished. Versions `0.3.0` to `0.7.0` exist only 
 | `0.8.0` | Literal names in `_G`, TOC headings as comments, reports of skipped XML handlers and undeclared `xsi`. Private tooling for the selected-source reference graph, [accepted with known deviations](STAGE-7-ACCEPTANCE.md). |
 | `1.0.0` | **Consumer API Stability**: eight `@public` packages with `readonly` fields and rules for new versions. Three new `@beta` packages for file references, Lua Language Server globals and game API names. `$parent` names and XML templates. |
 | `1.1.0` | TOC client suffixes after a hyphen, the `Forever` and `Camelot` suffixes, and the fixes from the code review of 2026-12-13. |
+| `1.2.0` | The `TOC0007` warning for a TOC line without a path, and the fixes from the harness review of 2026-12-14. |
 
 No planned work is open. New work starts as a [GitHub issue](https://github.com/Zilvereyes/wow-addon-sdk/issues).
 
