@@ -9,7 +9,14 @@
 | `TOC0005` | warning | TOC line is longer than 1024 bytes in UTF-8 |
 | `TOC0006` | warning | File path begins with whitespace |
 | `TOC0007` | warning | File entry has no path, because the line holds only conditions such as `[AllowLoad Glue]` |
-| `SV0001` | warning | Account/character scope clash for same addon ID |
+| `SV0001` | warning | Account and character scopes conflict for the same SavedVariable and AddOn ID |
+
+The static registry reports `SV0001` if at least one declaration has no conditions
+or both have the same conditions. It compares provider IDs exactly and ignores case in
+condition names and values, condition order, and the order and repetition of
+values. The warning points back to the earliest matching declaration in the
+opposite scope. The resolver still warns whenever both scopes are known to be
+active together, even if different conditions made them active.
 
 Treat codes as stable identifiers, not display strings. Diagnostics messages are English for v0.2 but may be localized by downstream adapters.
 

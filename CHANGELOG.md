@@ -4,7 +4,9 @@ Changes are recorded by release. From 1.0.0, version numbers follow the [API pol
 
 ## [Unreleased]
 
-No changes yet.
+### `@wow-addon/global-registry`
+
+- Static registries now skip `SV0001` for conflicting SavedVariable scopes under different inline conditions (#119). An unguarded declaration or matching conditions still trigger the warning. The resolver still reports clashes between declarations known to be active together. See [diagnostic codes](docs/DIAGNOSTIC-CODES.md).
 
 ## [1.2.0] - 2026-12-14
 

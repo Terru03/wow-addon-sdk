@@ -77,6 +77,22 @@ export interface ListGlobalsOptions {
   readonly includeUnknown?: boolean;
 }
 
+// Compare condition sets without evaluating them. Provider IDs remain distinct.
+function conditionKey(conditions: readonly ConditionDescriptor[] | undefined): string | undefined {
+  if (!conditions?.length) return undefined;
+  const keys = conditions.map(({ providerId, name, values }) => {
+    const normalized = [...new Set(values.map(value => value.toLowerCase()))].sort();
+    return JSON.stringify([providerId, name.toLowerCase(), normalized]);
+  });
+  return JSON.stringify(keys.sort());
+}
+
+type ScopeHistory = {
+  first: GlobalDeclaration;
+  unguarded?: GlobalDeclaration;
+  byCondition?: Map<string, GlobalDeclaration>;
+};
+
 /**
  * Preserve first-seen order and all provenance; warn on incompatible scopes within one addon.
  *
@@ -86,9 +102,7 @@ export function buildGlobalRegistry(declarations: readonly GlobalDeclaration[]):
   // Entries are filled in place here; callers get readonly GlobalRegistryEntry values.
   type Building = { name: string; declarations: GlobalDeclaration[] };
   const entries = new Map<string, Building>();
-  // Full provenance stays in each entry; conflict detection only needs the first opposite scope.
-  const firstSavedVariableScopes = new Map<Building,
-    Map<string, Partial<Record<GlobalScope, GlobalDeclaration>>>>();
+  const firstSavedVariableScopes = new Map<Building, Map<string, Partial<Record<GlobalScope, ScopeHistory>>>>();
   const diagnostics: Diagnostic[] = [];
   for (const declaration of declarations) {
     // Registry is independent of the syntax and provenance of providers.
@@ -109,7 +123,9 @@ export function buildGlobalRegistry(declarations: readonly GlobalDeclaration[]):
         firstByScope = {};
         byAddon.set(declaration.addonId, firstByScope);
       }
-      const conflicting = firstByScope[scope === 'account' ? 'character' : 'account'];
+      const key = conditionKey(declaration.conditions);
+      const opposite = firstByScope[scope === 'account' ? 'character' : 'account'];
+      const conflicting = key === undefined ? opposite?.first : opposite?.byCondition?.get(key) ?? opposite?.unguarded;
       if (conflicting) {
         diagnostics.push({
           code: 'SV0001', severity: 'warning',
@@ -118,7 +134,15 @@ export function buildGlobalRegistry(declarations: readonly GlobalDeclaration[]):
           related: [conflicting.source],
         });
       }
-      firstByScope[scope] ??= declaration;
+      const history: ScopeHistory = firstByScope[scope] ??= { first: declaration };
+      // After an unguarded declaration, no later one can be the first match.
+      if (!history.unguarded) {
+        if (key === undefined) history.unguarded = declaration;
+        else {
+          const byCondition = history.byCondition ??= new Map();
+          if (!byCondition.has(key)) byCondition.set(key, declaration);
+        }
+      }
     }
     entry.declarations.push(declaration);
   }

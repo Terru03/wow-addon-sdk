@@ -131,15 +131,54 @@ test('registry retains opaque future-provider conditions and legacy missing/empt
   assert.deepEqual(JSON.parse(JSON.stringify(registry)), registry);
 });
 
-test('static listing and SV0001 behavior stay unchanged after condition provenance is attached', () => {
+test('different inline conditions keep both declarations without a static scope warning', () => {
   const parsed = parseToc('## SavedVariables: Always\n## SavedVariables[AllowLoadGameType vanilla]: DB\n## SavedVariablesPerCharacter[AllowLoadGameType standard]: DB', 'A/A.toc');
   const before = JSON.stringify(parsed.metadata);
   const registry = buildTocGlobalRegistry([parsed.metadata]);
   assert.deepEqual(listGlobals(registry), ['Always']);
   assert.deepEqual(listGlobals(registry, { includeConditional: true }), ['Always', 'DB']);
-  assert.deepEqual(registry.diagnostics.map(d => d.code), ['SV0001']);
+  assert.deepEqual(registry.diagnostics, []);
   assert.equal(registry.entries[1].declarations.length, 2);
   assert.equal(JSON.stringify(parsed.metadata), before);
+});
+
+test('SV0001 matches unconditional and equivalent conditions in either scope', () => {
+  const game = '[AllowLoadGameType vanilla, standard]';
+  const locale = '[AllowLoadTextLocale enUS]';
+  for (const [account, character] of [
+    ['', game],
+    [game, ''],
+    [game, game],
+    [game + locale, '[allowloadtextlocale ENUS][AllowLoadGameType STANDARD,vanilla,vanilla]'],
+  ]) {
+    const text = `## SavedVariables${account}: DB\n## SavedVariablesPerCharacter${character}: DB`;
+    const { metadata } = parseToc(text, 'A/A.toc');
+    const registry = buildTocGlobalRegistry([freeze(metadata)]);
+    assert.deepEqual(registry.diagnostics.map(d => d.code), ['SV0001'], text);
+  }
+});
+
+test('SV0001 keeps conditions from separate providers distinct', () => {
+  const { metadata } = parseToc('## SavedVariables[AllowLoadGameType vanilla]: DB', 'A/A.toc');
+  const [account] = toGlobalDeclarations([metadata]);
+  const character = { ...account, scope: 'character',
+    conditions: [{ ...account.conditions[0], providerId: 'other-provider' }] };
+  assert.deepEqual(buildGlobalRegistry([account, character]).diagnostics, []);
+});
+
+test('SV0001 relates the earliest compatible source even after unrelated and unconditional declarations', () => {
+  const { metadata } = parseToc([
+    '## SavedVariables[AllowLoadGameType vanilla]: DB',
+    '## SavedVariables[AllowLoadGameType standard]: DB',
+    '## SavedVariables: DB',
+    '## SavedVariables[AllowLoadGameType wrath]: DB',
+    '## SavedVariablesPerCharacter[AllowLoadGameType standard]: DB',
+    '## SavedVariablesPerCharacter[AllowLoadGameType wrath]: DB',
+    '## SavedVariablesPerCharacter: DB',
+  ].join('\n'), 'A/A.toc');
+  const registry = buildTocGlobalRegistry([metadata]);
+  assert.deepEqual(registry.diagnostics.map(d => [d.source.range.start.line, d.related[0].range.start.line]),
+    [[4, 1], [5, 2], [6, 0]]);
 });
 
 test('malformed/unknown TOC header annotations do not create unconditional or descriptor-bearing globals', () => {

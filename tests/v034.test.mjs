@@ -139,6 +139,15 @@ test('only active declarations under the same logical ID produce coexistence sco
   assert.deepEqual(resolve([{ ...g, providers: [] }, other]).diagnostics, []);
 });
 
+test('different conditions known to be active together still produce a scope warning', () => {
+  const text = '## SavedVariables[AllowLoadGameType vanilla]: DB\n## SavedVariablesPerCharacter[AllowLoadTextLocale enUS]: DB';
+  const g = group({ candidates: [candidate('installation/Å', 'A/A_Vanilla.toc', text)] });
+  const result = resolve([freeze(g)]);
+  assert.deepEqual(result.diagnostics.map(d => d.code), ['SV0001']);
+  assert.deepEqual(records(result).map(value => value.declaration.conditions[0].name),
+    ['AllowLoadGameType', 'AllowLoadTextLocale']);
+});
+
 test('inactive/unknown selected entries remain inspectable but never manufacture active names', () => {
   const g = group(); g.providers = [bundle(g, [
     global('Inactive', { activationState: 'conditional', conditions: [descriptor(['standard'])] }),

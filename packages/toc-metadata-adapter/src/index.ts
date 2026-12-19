@@ -624,9 +624,12 @@ export function resolveGlobalRegistry(
   const finish = (): ResolvedGlobalRegistry => {
     const ordered = [...entries.values()];
     const active = ordered.flatMap(entry => entry.declarations.filter(value => value.evaluation.availability === 'active'));
+    // These declarations coexist. Drop guards only for the scope check, keeping the resolved provenance intact.
+    const coexisting = active.map(({ declaration }) =>
+      declaration.conditions?.length ? { ...declaration, conditions: [] } : declaration);
     return { schemaVersion: 1, complete,
       activeGlobals: ordered.filter(entry => entry.declarations.some(value => value.evaluation.availability === 'active')).map(entry => entry.name),
-      entries: ordered, addons: selections, diagnostics: buildGlobalRegistry(active.map(value => value.declaration)).diagnostics,
+      entries: ordered, addons: selections, diagnostics: buildGlobalRegistry(coexisting).diagnostics,
       issues: issues.map(issue => ({ code: issue.code, message: issue.message,
         ...(issue.logicalAddonId === undefined ? {} : { logicalAddonId: issue.logicalAddonId }),
         sources: issue.sources.map(copySource).sort(compareSource),
