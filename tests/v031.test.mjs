@@ -56,6 +56,13 @@ test('fallback must be an exact base filename; parser null on unfamiliar suffix 
   assert.equal(select([candidate('A/Other.toc')]).status, 'no-match');
 });
 
+test('selection can fall back to a base TOC whose AddOn name ends in a client suffix', () => {
+  const plain = candidate('Foo-Vanilla/Foo-Vanilla.toc');
+  assert.deepEqual(select([plain], policy(), era, logicalId, 'Foo-Vanilla'), selected(plain));
+  const variant = candidate('Foo-Vanilla/Foo-Vanilla_Vanilla.toc');
+  assert.deepEqual(select([plain, variant], policy(), era, logicalId, 'Foo-Vanilla'), selected(variant));
+});
+
 test('safe caller-classified future suffix requires explicit matching identity, metadata and policy', () => {
   const future = candidate('A/Addon_Future.toc');
   future.identity.tocSuffix = 'Future'; future.metadata.tocSuffix = 'Future';

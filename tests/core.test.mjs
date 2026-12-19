@@ -111,6 +111,27 @@ test('a client suffix after a hyphen gives the same metadata as after an undersc
   assert.deepEqual([plain.name, plain.client, plain.tocSuffix], ['My-Addon', WoWClient.Unknown, null]);
 });
 
+test('a base TOC keeps a client-like ending shared with its folder', () => {
+  for (const [file, name] of [
+    ['AddOns/Foo-Vanilla/Foo-Vanilla.toc', 'Foo-Vanilla'],
+    ['Foo_Classic/Foo_Classic.toc', 'Foo_Classic'],
+    ['AddOns\\foo-vanilla\\Foo-Vanilla.TOC', 'Foo-Vanilla'],
+  ]) {
+    const { metadata } = parseToc('## Interface: 11507\n', file);
+    assert.deepEqual([metadata.name, metadata.client, metadata.clientFamily, metadata.tocSuffix],
+      [name, WoWClient.Unknown, 'unknown', null], file);
+  }
+  const explicit = parseToc('', 'Foo-Vanilla/Foo-Vanilla.toc', { client: WoWClient.Retail }).metadata;
+  assert.deepEqual([explicit.client, explicit.clientFamily, explicit.tocSuffix], [WoWClient.Retail, 'mainline', null]);
+});
+
+test('a second suffix or a file without a folder still identifies the client', () => {
+  const variant = parseToc('', 'Foo-Vanilla/Foo-Vanilla_Mainline.toc').metadata;
+  assert.deepEqual([variant.name, variant.client, variant.tocSuffix], ['Foo-Vanilla', WoWClient.Retail, 'Mainline']);
+  const file = parseToc('', 'Foo-Vanilla.toc').metadata;
+  assert.deepEqual([file.name, file.client, file.tocSuffix], ['Foo', WoWClient.ClassicEra, 'Vanilla']);
+});
+
 // Would fail if the Forever TOC suffixes were read as part of the AddOn name (issue #110).
 // Forever is its own client in the mainline family, so the client stays unknown rather than retail.
 test('the Forever and Camelot suffixes give the mainline family without a guessed client', () => {

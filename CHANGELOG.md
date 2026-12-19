@@ -4,7 +4,9 @@ Changes are recorded by release. From 1.0.0, version numbers follow the [API pol
 
 ## [Unreleased]
 
-No changes yet.
+### `@wow-addon/toc-parser`
+
+- `parseToc` now keeps the full AddOn name when the TOC stem matches its parent folder, ignoring case (#117). For example, `Foo-Vanilla/Foo-Vanilla.toc` has no suffix, so `selectTocVariant` can use it as a fallback. See the [migration note](docs/MIGRATION-TOC-HYPHEN-SUFFIX.md).
 
 ## [1.2.0] - 2026-12-14
 

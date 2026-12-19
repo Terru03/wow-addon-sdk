@@ -77,12 +77,15 @@ function source(file: string, line: number, begin: number, end: number): SourceR
 function targetFromPath(tocPath: string, options: TocParseOptions): {
   name: string; client: WoWClient; family: WoWClientFamily; suffix: string | null;
 } {
-  const filename = tocPath.replace(/\\/g, '/').split('/').at(-1) ?? '';
+  const parts = tocPath.replace(/\\/g, '/').split('/');
+  const filename = parts.at(-1) ?? '';
   const basename = filename.replace(/\.toc$/i, '');
+  const stem = basename.toLowerCase();
   // The client accepts an underscore or a hyphen before the suffix: the Classic Era client loads
   // AddOns whose only TOCs are named Name-Classic.toc (issue #108).
-  const found = Object.keys(SUFFIXES).find((suffix) => SUFFIX_SEPARATORS.some((separator) =>
-    basename.toLowerCase().endsWith(`${separator}${suffix.toLowerCase()}`)));
+  const found = parts.at(-2)?.toLowerCase() === stem ? undefined :
+    Object.keys(SUFFIXES).find((suffix) => SUFFIX_SEPARATORS.some((separator) =>
+      stem.endsWith(`${separator}${suffix.toLowerCase()}`)));
   const info = found ? SUFFIXES[found] : undefined;
   let client = options.client ?? info?.client ?? WoWClient.Unknown;
   let family = info?.family ?? 'unknown';
@@ -131,6 +134,7 @@ function appendUnique(target: string[], value: string): void {
 /**
  * Parses one TOC file. The client and client family come from `options.client`, or else from a client
  * suffix in the file name after an underscore or a hyphen, such as `Name_Vanilla.toc` or `Name-Vanilla.toc`.
+ * A file stem matching its parent folder ignoring case is the full AddOn name and has no suffix.
  * The suffix is matched without regard to case. `metadata.name` is the file name without the suffix.
  *
  * @public
